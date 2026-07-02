@@ -1,0 +1,27 @@
+# Copyright (c) 2025 LooUQ Incorporated
+# SPDX-License-Identifier: Apache-2.0
+
+config RGB_INDICATOR
+	bool "RGB indicator (TI LP5817) driver"
+	depends on I2C
+	help
+	  Enable the RGB indicator custom driver class and the TI LP5817
+	  3-channel I2C RGB LED controller driver. The indicator supports
+	  solid colors and a timer-driven flash sequence (fixed count or
+	  continuous).
+
+if RGB_INDICATOR
+
+config RGB_INDICATOR_INIT_PRIORITY
+	int "RGB indicator init priority"
+	default 90
+	help
+	  Device initialization priority within the POST_KERNEL level. Must be
+	  greater than CONFIG_I2C_INIT_PRIORITY so the I2C bus is ready when the
+	  indicator is initialized.
+
+module = RGB_INDICATOR
+module-str = rgb_indicator
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # RGB_INDICATOR

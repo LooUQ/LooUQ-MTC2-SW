@@ -1,0 +1,38 @@
+# Copyright (c) 2025 LooUQ Incorporated
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Texas Instruments LP5817 3-channel I2C RGB LED controller, used here as a
+  status indicator (solid color plus flash sequences).
+
+  The three logical colors (red, green, blue) may be wired to arbitrary chip
+  outputs (OUT0..OUT2). The "color-mapping" property records which output each
+  logical color drives, so the driver can compensate for board wiring.
+
+compatible: "ti,lp5817"
+
+include: i2c-device.yaml
+
+properties:
+  max-current:
+    type: int
+    default: 1
+    description: |
+      Value written to the LP5817 MAX_CURRENT register (chip-level current
+      limit). See the LP5817 datasheet for the encoding.
+
+  dot-current:
+    type: uint8-array
+    default: [128, 128, 128]
+    description: |
+      Per-output dot (channel) current, i.e. relative brightness scaling for
+      OUT0, OUT1 and OUT2 respectively. Written to the DOT_CURRENT registers.
+
+  color-mapping:
+    type: uint8-array
+    default: [0, 1, 2]
+    description: |
+      Output index (0..2) driven by each logical color, in the order
+      [red, green, blue]. The default [0, 1, 2] is straight wiring
+      (red -> OUT0, green -> OUT1, blue -> OUT2); override per board if the
+      LED channels are wired to different outputs.

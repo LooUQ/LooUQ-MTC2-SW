@@ -1,5 +1,5 @@
-# Copyright (c) 2021 Nordic Semiconductor ASA
+# Copyright (c) 2025 LooUQ Incorporated
 # SPDX-License-Identifier: Apache-2.0
 
-# zephyr_library()
-# zephyr_library_sources(rgb-indicator.c)
+zephyr_include_directories(include)
+add_subdirectory(drivers)

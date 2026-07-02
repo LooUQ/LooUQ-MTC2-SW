@@ -1,0 +1,8 @@
+# Copyright (c) 2025 LooUQ Incorporated
+# SPDX-License-Identifier: Apache-2.0
+
+menu "RGB indicator drivers"
+
+rsource "rgb_indicator/Kconfig"
+
+endmenu
