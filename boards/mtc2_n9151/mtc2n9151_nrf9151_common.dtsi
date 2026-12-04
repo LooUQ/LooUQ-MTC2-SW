@@ -99,6 +99,13 @@
 
 
 /* Include default memory partition configuration file */
+/* NOTE (NCS v3.4.x): this layout reserves 0x0-0xFFFF for MCUboot and links
+ * TF-M at 0x10000, whether or not MCUboot is built. An application built with
+ * no bootloader (SB_CONFIG_BOOTLOADER_NONE, the sysbuild default) writes
+ * nothing at 0x0 and does not boot unless its board overlay moves slot0 to
+ * 0x0. Keep this stock layout here: it is the layout for MCUboot/production
+ * firmware. See doc/index.rst, "Flash layout and bootloader".
+ */
 #include <nordic/nrf91xx_partition.dtsi>
 
 /* NOTE: the location changed in NCS version 3.1.0 (and later versions)

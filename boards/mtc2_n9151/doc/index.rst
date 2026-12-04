@@ -141,6 +141,87 @@ Building a Secure only application
 Build the Zephyr app in the usual way (see :ref:`build_an_application`
 and :ref:`application_run`), using ``-DBOARD=nrf9151dk/nrf9151``.
 
+Flash layout and bootloader (NCS v3.4.x)
+========================================
+
+.. note::
+
+   An application built for ``mtc2n9151/nrf9151/ns`` **with no bootloader**
+   does not boot unless it overrides the flash layout. Read this before you
+   build an application without MCUboot (test, bring-up or power-measurement
+   firmware).
+
+In NCS v3.4.x the Partition Manager is deprecated and off by default, so the
+flash layout comes from devicetree. This board includes the stock
+``nordic/nrf91xx_partition.dtsi`` (see ``mtc2n9151_nrf9151_common.dtsi``),
+which matches the TF-M reference layout:
+
+=========== ======= =========================================
+Address     Size    Partition
+=========== ======= =========================================
+0x00000     64 KB   ``boot_partition``: MCUboot
+0x10000     256 KB  ``slot0_s_partition``: TF-M (secure)
+0x50000     192 KB  ``slot0_ns_partition``: application
+0x80000     448 KB  ``slot1_partition``: secondary (update) slot
+0xF0000     32 KB   TF-M protected storage, ITS, OTP, NS storage
+=========== ======= =========================================
+
+0x0 is reserved for MCUboot whether or not MCUboot is built. Sysbuild
+defaults to ``SB_CONFIG_BOOTLOADER_NONE``, so a default build writes nothing
+at 0x0. ``west flash`` erases only the pages it programs, so the device then
+runs whatever an earlier project left at 0x0 (for example a stale
+bootloader), or nothing if that area is erased. The symptom is no output at
+all, not even the TF-M boot banner.
+
+Applications with MCUboot
+   Set ``SB_CONFIG_BOOTLOADER_MCUBOOT=y`` (for example in ``sysbuild.conf``).
+   The stock layout is correct as is. Production firmware is expected to use
+   this layout.
+
+Applications without a bootloader
+   Override the layout in the application's board overlay
+   (``boards/mtc2n9151_nrf9151_ns.overlay``) so that the primary slot starts
+   at 0x0. Keep the partition labels, because the board's
+   ``zephyr,code-partition`` refers to ``slot0_ns_partition``:
+
+   .. code-block:: devicetree
+
+      /delete-node/ &boot_partition;
+      /delete-node/ &slot0_partition;
+
+      &flash0 {
+          partitions {
+              slot0_partition: partition@0 {
+                  compatible = "zephyr,mapped-partition";
+                  label = "image-0";
+                  reg = <0x00000000 0x80000>;
+                  ranges = <0x0 0x0 0x80000>;
+                  #address-cells = <1>;
+                  #size-cells = <1>;
+
+                  slot0_s_partition: partition@0 {
+                      compatible = "zephyr,mapped-partition";
+                      label = "image-0-secure";
+                      reg = <0x00000000 0x40000>;
+                  };
+
+                  slot0_ns_partition: partition@40000 {
+                      compatible = "zephyr,mapped-partition";
+                      label = "image-0-nonsecure";
+                      reg = <0x00040000 0x40000>;
+                  };
+              };
+          };
+      };
+
+   TF-M follows the devicetree layout: after a pristine build, ``tfm_s.elf``
+   links at 0x0 and ``zephyr.elf`` at 0x40000.
+
+Do not change the layout in this board definition. Once devices ship, the
+deployed bootloader fixes the slot and storage addresses; a board-level change
+would silently move them for every application built afterwards, and update
+images would no longer match devices in the field.
+
 Flashing
 ========
 
