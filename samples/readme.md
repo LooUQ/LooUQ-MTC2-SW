@@ -13,4 +13,4 @@ Some complete applications for MTC2-N9151 based products live in their own repos
 
 | Repository | Product | Description |
 |---|---|---|
-| [MTC2-N9151-UXF_Battery](https://github.com/LooUQ/MTC2-N9151-UXF_Battery) | MTC2-N9151-UXF | Battery monitor: measures the LiPo (2500 mAh) through a divider on P0.20/AIN7 in a continuous loop and prints voltage, state-of-charge estimate and status on UART0. Shows SAADC setup in devicetree, per-read offset calibration and meter trimming of the divider ratio. NCS v3.4.2. |
+| [MTC2-N9151-UXF_Battery](https://github.com/LooUQ/MTC2-N9151-UXF_Battery) | MTC2-N9151-UXF | Battery monitor: measures the LiPo (2500 mAh) through a divider on P0.20/AIN7 in a continuous loop and prints voltage, state-of-charge estimate and status on UART0. Uses the Zephyr fuel gauge API: a `zephyr,fuel-gauge-composite` node (chemistry, capacity, OCV table) over a `voltage-divider` sensor on the SAADC, all described in devicetree. Also shows per-read offset calibration and meter trimming of the divider. NCS v3.4.2. |
